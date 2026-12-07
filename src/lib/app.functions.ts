@@ -138,7 +138,7 @@ export const createManager = createServerFn({ method: "POST" })
     });
     let userId = created.user?.id;
     if (!userId && error?.message?.includes("already")) {
-      // The user may already have an auth identity from an earlier Google sign-in.
+      // The user may already have an auth identity (e.g. an earlier account).
       const { data: listed, error: listError } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
       if (listError) return { ok: false as const, error: "Hesap oluşturulamadı." };
       userId = listed.users.find((u) => u.email?.toLocaleLowerCase("tr") === data.email.toLocaleLowerCase("tr"))?.id;
