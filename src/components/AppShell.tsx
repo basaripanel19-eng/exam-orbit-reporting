@@ -1,10 +1,9 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
-  BarChart3, BookOpen, ChevronRight, ClipboardList, FileDown, Home, LogOut, MoreHorizontal, Plus, Settings, Trophy, Users,
+  BarChart3, BookOpen, ChevronRight, ClipboardList, FileDown, Home, MoreHorizontal, Plus, Settings, Trophy, Users,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { coursesQuery, useMe } from "@/lib/data";
 import { getRegionName } from "@/lib/app.functions";
 import { cn } from "@/lib/utils";
@@ -20,23 +19,10 @@ export function useRegionName() {
 export function AppShell({ children, title, actions }: { children: ReactNode; title?: string; actions?: ReactNode }) {
   const { data: me } = useMe();
   const region = useRegionName();
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const { data: courses = [] } = useQuery({ ...coursesQuery, enabled: !!me?.isAdmin });
-
-  async function signOut() {
-    setSigningOut(true);
-    try {
-      await supabase.auth.signOut();
-      setMenuOpen(false);
-      await navigate({ to: "/auth" });
-    } finally {
-      setSigningOut(false);
-    }
-  }
 
   const items = me?.isAdmin
     ? [
@@ -74,16 +60,6 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
             <p className="truncate text-[11px] font-semibold uppercase text-gold sm:text-xs">{region ?? "Mıntıka"}</p>
             <p className="mt-1 font-display text-xl font-bold leading-tight sm:text-3xl">İmtihan ve Sıralama</p>
           </Link>
-          <Button
-            variant="ghost"
-            onClick={signOut}
-            disabled={signingOut}
-            aria-label="Çıkış yap"
-            title="Çıkış yap"
-            className="hidden shrink-0 border border-primary-foreground/20 px-3 sm:inline-flex text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
-          >
-            <LogOut className="size-5 sm:size-4" /> <span className="hidden sm:inline">Çıkış</span>
-          </Button>
         </div>
         <nav className="mx-auto hidden max-w-7xl sm:block overflow-x-auto px-2 sm:px-4" aria-label="Ana menü">
           <ul className="flex gap-2 pb-4">
@@ -162,9 +138,6 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
                       <Plus /> Öğrenci ekle
                     </Button>
                   )}
-                  <Button variant="outline" onClick={signOut} disabled={signingOut} className="mt-4 h-12 w-full rounded-2xl text-destructive hover:text-destructive">
-                    <LogOut /> Çıkış yap
-                  </Button>
                 </SheetContent>
               </Sheet>
             </li>
